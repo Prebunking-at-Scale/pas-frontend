@@ -178,6 +178,8 @@ export interface TopicWithStats {
 export interface PaginatedResponse<T> {
   data: T[];
   total: number;
+  /** Claims only: total stopped at 10,000 and there are more. */
+  total_capped?: boolean;
   page: number;
   size: number;
   pages?: number;
