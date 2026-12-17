@@ -63,7 +63,7 @@
 
       <!-- Results Count -->
       <div class="mb-4 text-sm text-gray-600">
-        {{ $t('claims.showingResults', { count: claims.total }) }}
+        {{ $t('claims.showingResults', { count: totalLabel }) }}
       </div>
 
       <!-- Claims Grid -->
@@ -164,6 +164,12 @@ const claims = ref<PaginatedResponse<Claim>>({
   size: 20
 });
 const loading = ref(true);
+
+/** "10,000+" when the API stopped counting. */
+const totalLabel = computed(() => {
+  const count = new Intl.NumberFormat($i18n.locale.value).format(claims.value.total);
+  return claims.value.total_capped ? $i18n.t('search.countCapped', { count }) : count;
+});
 
 const emptyDateRange = (): DateRange => ({ start: null, end: null });
 
