@@ -910,6 +910,19 @@
       "neverMatched": "Sin coincidencias todavía",
       "belongsTo": "En la narrativa: {title}"
     },
+    "arrivals": {
+      "title": "Narrativas que llegan al {language}",
+      "createdBy": "Creada por EFCSN para ti",
+      "language": "Idioma",
+      "subjectLine": "{count} narrativa llega al {language} | {count} narrativas llegan al {language}",
+      "age": {
+        "lessThanADay": "menos de un día",
+        "days": "{count} día | {count} días",
+        "weeks": "{count} semana | {count} semanas",
+        "months": "{count} mes | {count} meses",
+        "years": "{count} año | {count} años"
+      }
+    },
     "digest": {
       "title": "Vista previa del resumen diario",
       "intro": "Lo que llevaría tu próximo correo hasta ahora: todo lo que tus alertas activas han encontrado desde su último aviso.",

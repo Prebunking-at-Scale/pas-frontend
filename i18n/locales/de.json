@@ -858,6 +858,19 @@
       "neverMatched": "Noch keine Treffer",
       "belongsTo": "Im Narrativ: {title}"
     },
+    "arrivals": {
+      "title": "Narrative, die auf {language} ankommen",
+      "createdBy": "Von EFCSN für dich erstellt",
+      "language": "Sprache",
+      "subjectLine": "{count} Narrativ kommt auf {language} an | {count} Narrative kommen auf {language} an",
+      "age": {
+        "lessThanADay": "weniger als einen Tag alt",
+        "days": "{count} Tag alt | {count} Tage alt",
+        "weeks": "{count} Woche alt | {count} Wochen alt",
+        "months": "{count} Monat alt | {count} Monate alt",
+        "years": "{count} Jahr alt | {count} Jahre alt"
+      }
+    },
     "digest": {
       "title": "Vorschau der täglichen Zusammenfassung",
       "intro": "Was Ihre nächste E-Mail bisher enthalten würde: alles, was Ihre aktiven Alarme seit ihrer letzten Meldung gefunden haben.",

@@ -1,6 +1,6 @@
 // Client for core-api's alerts (docs/alerts-implementation.md): your own alerts and a
 // preview of your next e-mail.
-import type { Alert, AlertError, AlertInput, DigestEntry } from '~/utils/alertRules'
+import type { Alert, AlertError, AlertInput, ArrivalAlert, ArrivalSection, DigestEntry } from '~/utils/alertRules'
 
 export interface NarrativeOption {
   id: string
@@ -61,5 +61,22 @@ export const alertsService = {
   async digestPreview(): Promise<DigestEntry[]> {
     const { apiFetch } = useApi()
     return (await apiFetch<{ data: DigestEntry[] }>('/api/alerts/digest-preview')).data
+  },
+
+  /** Your ready-made alert "Narratives arriving in [language]". */
+  async arrival(): Promise<ArrivalAlert> {
+    const { apiFetch } = useApi()
+    return (await apiFetch<{ data: ArrivalAlert }>('/api/alerts/arrivals')).data
+  },
+
+  /** language: null goes back to the organisation's. */
+  async saveArrival(enabled: boolean, language: string | null): Promise<ArrivalAlert> {
+    const { apiFetch } = useApi()
+    return (await apiFetch<{ data: ArrivalAlert }>('/api/alerts/arrivals', { method: 'PUT', body: { enabled, language } })).data
+  },
+
+  async arrivalPreview(): Promise<ArrivalSection> {
+    const { apiFetch } = useApi()
+    return (await apiFetch<{ data: ArrivalSection }>('/api/alerts/arrivals/preview')).data
   },
 }

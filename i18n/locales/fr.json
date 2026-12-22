@@ -890,6 +890,19 @@
       "neverMatched": "Aucune correspondance pour l’instant",
       "belongsTo": "Dans le récit : {title}"
     },
+    "arrivals": {
+      "title": "Récits qui arrivent en {language}",
+      "createdBy": "Créée par l'EFCSN pour vous",
+      "language": "Langue",
+      "subjectLine": "{count} récit arrive en {language} | {count} récits arrivent en {language}",
+      "age": {
+        "lessThanADay": "moins d'un jour",
+        "days": "{count} jour | {count} jours",
+        "weeks": "{count} semaine | {count} semaines",
+        "months": "{count} mois | {count} mois",
+        "years": "{count} an | {count} ans"
+      }
+    },
     "digest": {
       "title": "Aperçu du récapitulatif quotidien",
       "intro": "Ce que contiendrait votre prochain e-mail pour l’instant : tout ce que vos alertes actives ont trouvé depuis leur dernier envoi.",

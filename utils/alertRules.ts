@@ -192,3 +192,32 @@ export const conditionFollowing = (narrativeId: string): ConditionShape => ({
   narrative_id: narrativeId,
   filters: {},
 })
+
+/**
+ * The ready-made alert "Narratives arriving in [language]" (docs/alerts.md): one per
+ * person, off until they switch it on, in the organisation's language unless they pick
+ * another.
+ */
+export interface ArrivalAlert {
+  enabled: boolean
+  language: string
+  /** True when it uses the organisation's language, following it if it changes. */
+  follows_organisation: boolean
+  organisation_language: string
+  last_match_at: string | null
+}
+
+export interface ArrivalNarrative {
+  id: string
+  title: string
+  link: string
+  created_at: string
+  acceleration: number | null
+}
+
+/** What it would report in the next e-mail: narratives, fastest-growing first. */
+export interface ArrivalSection {
+  language: string
+  narratives: ArrivalNarrative[]
+  total: number
+}

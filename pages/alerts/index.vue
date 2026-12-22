@@ -3,7 +3,7 @@
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <p class="max-w-2xl text-sm text-gray-600">{{ $t('alertRules.intro') }}</p>
       <div class="flex gap-2">
-        <Button variant="outline" class="cursor-pointer" :disabled="alerts.length === 0" @click="showDigest = true">
+        <Button variant="outline" class="cursor-pointer" :disabled="alerts.length === 0 && !arrival?.enabled" @click="showDigest = true">
           <Mail class="h-4 w-4" />
           {{ $t('alertRules.previewDigest') }}
         </Button>
@@ -13,6 +13,8 @@
         </NuxtLink>
       </div>
     </div>
+
+    <ArrivalAlertCard v-if="arrival" v-model="arrival" class="mb-6" />
 
     <div v-if="loading" class="py-8 text-center">
       <div class="inline-block h-8 w-8 animate-spin rounded-full border-b-2 border-green-600" />
@@ -122,10 +124,11 @@ import {
 import AlertTypeBadge from '~/components/alerts/AlertTypeBadge.vue'
 import AlertConditionSummary from '~/components/alerts/AlertConditionSummary.vue'
 import DigestPreviewDialog from '~/components/alerts/DigestPreviewDialog.vue'
+import ArrivalAlertCard from '~/components/alerts/ArrivalAlertCard.vue'
 import { alertsService } from '~/services/alerts'
 import { apiService } from '~/services/api'
 import { formatDate } from '~/utils/date'
-import type { Alert } from '~/utils/alertRules'
+import type { Alert, ArrivalAlert } from '~/utils/alertRules'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -134,6 +137,7 @@ const { setPageHeader, clearPageHeader } = usePageHeader()
 const { load: loadOptions, resolveEntities } = useSearchFilterOptions()
 
 const alerts = ref<Alert[]>([])
+const arrival = ref<ArrivalAlert | null>(null)
 const loading = ref(true)
 const failed = ref(false)
 const showDigest = ref(false)
@@ -190,6 +194,9 @@ onMounted(() => {
   setPageHeader({ title: t('alertRules.title') })
   loadOptions()
   load()
+  alertsService.arrival()
+    .then((found) => { arrival.value = found })
+    .catch(error => console.error('Failed to load the arrivals alert:', error))
 })
 
 onBeforeUnmount(() => {

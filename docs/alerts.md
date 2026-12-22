@@ -107,6 +107,27 @@ Decided 2026-10-06. The parts of an alert are called **conditions** (they were "
   PAS, from where each condition's search or narrative can be opened.
 - Recipient: the alert's creator only; no extra recipients (decided 2026-10-06).
 
+## The ready-made alert: narratives arriving in a language
+
+Created by EFCSN, one per person: "Narratives arriving in [language]" reports narratives
+that already exist in other languages and reach that language while still small but
+growing fast (early surge). The rule and the production replay behind it are in core-api's
+`docs/location-alerts-decisions.md`.
+
+- **In the alerts panel** (`components/alerts/ArrivalAlertCard.vue`): a card at the top,
+  above the person's own alerts, in the header's green with white text. It shows the title,
+  "Created by EFCSN for you", an on/off switch (off by default), the language and the last
+  match. No description, edit or delete. The language defaults to the organisation's and
+  follows it until the person picks another; picking the organisation's again goes back to
+  following it. It uses the organisation-language list (`OrganizationLanguageSelect`).
+- **In the e-mail**: a section at the top, before the person's alerts: a bullet list of the
+  narratives, each linked to its page, with its age; fastest acceleration first. No videos,
+  claims or other languages. The subject starts with its count: "3 narratives arriving in
+  Spanish · 2 alerts triggered". The digest preview shows it the same way, and is enabled
+  when only this alert is on.
+- **API**: `GET`/`PUT /api/alerts/arrivals` (`{"enabled", "language" | null}`) and
+  `GET /api/alerts/arrivals/preview`.
+
 ## Editing an alert
 
 1. Add cases. For each one, pick its type from the three, and for type 3 its

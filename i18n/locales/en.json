@@ -913,6 +913,19 @@
       "neverMatched": "No matches yet",
       "belongsTo": "In the narrative: {title}"
     },
+    "arrivals": {
+      "title": "Narratives arriving in {language}",
+      "createdBy": "Created by EFCSN for you",
+      "language": "Language",
+      "subjectLine": "{count} narrative arriving in {language} | {count} narratives arriving in {language}",
+      "age": {
+        "lessThanADay": "less than a day old",
+        "days": "{count} day old | {count} days old",
+        "weeks": "{count} week old | {count} weeks old",
+        "months": "{count} month old | {count} months old",
+        "years": "{count} year old | {count} years old"
+      }
+    },
     "digest": {
       "title": "Daily digest preview",
       "intro": "What your next e-mail would contain so far: everything your enabled alerts have matched since they last reported.",

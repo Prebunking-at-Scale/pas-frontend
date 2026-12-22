@@ -10,7 +10,7 @@
         <Loader2 class="mx-auto h-6 w-6 animate-spin text-gray-400" />
       </div>
 
-      <p v-else-if="entries.length === 0" class="py-6 text-center text-sm text-gray-500">
+      <p v-else-if="entries.length === 0 && !arrivals?.total" class="py-6 text-center text-sm text-gray-500">
         {{ $t('alertRules.digest.empty') }}
       </p>
 
@@ -20,11 +20,24 @@
           <p><span class="font-semibold">{{ $t('alertRules.digest.from') }}</span> Prebunking at Scale &lt;alerts@…&gt;</p>
           <p>
             <span class="font-semibold">{{ $t('alertRules.digest.subject') }}</span>
-            {{ $t('alertRules.digest.subjectLine', { count: entries.length }, entries.length) }}
+            {{ subject }}
           </p>
         </div>
 
         <div class="space-y-8 px-4 py-5">
+          <!-- The ready-made alert, first -->
+          <section v-if="arrivals?.total">
+            <h3 class="border-b-2 border-emerald-700 pb-1 text-lg font-bold text-gray-900">
+              {{ $t('alertRules.arrivals.title', { language: languageName(arrivals.language) }) }}
+            </h3>
+            <ul class="mt-3 space-y-1">
+              <li v-for="n in arrivals.narratives" :key="n.id" class="leading-snug">
+                • <NuxtLink :to="n.link" target="_blank" class="underline decoration-gray-400 hover:decoration-gray-900"><strong class="text-gray-900">{{ n.title }}</strong></NuxtLink>
+                <span class="text-gray-500"> · {{ age(n) }}</span>
+              </li>
+            </ul>
+          </section>
+
           <!-- One block per triggered alert, in the order of the alerts panel -->
           <section v-for="entry in entries" :key="entry.alert_id">
             <h3 class="border-b-2 border-emerald-700 pb-1 text-lg font-bold text-gray-900">
@@ -93,15 +106,42 @@ import {
 } from '~/components/ui/dialog'
 import { alertsService } from '~/services/alerts'
 import type { PropType } from 'vue'
-import type { Alert, DigestEntry } from '~/utils/alertRules'
+import { getLanguageName } from '~/utils/languageMapping'
+import type { Alert, ArrivalNarrative, ArrivalSection, DigestEntry } from '~/utils/alertRules'
 
 const props = defineProps<{ open: boolean; alerts: Alert[] }>()
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 
 const entries = ref<DigestEntry[]>([])
+const arrivals = ref<ArrivalSection | null>(null)
 const loading = ref(false)
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+
+const languageName = (code: string) => getLanguageName(code, locale.value as 'en' | 'es' | 'fr' | 'de')
+
+/** As in the e-mail: "3 narratives arriving in Spanish · 2 alerts triggered". */
+const subject = computed(() => {
+  const parts: string[] = []
+  const total = arrivals.value?.total ?? 0
+  if (total > 0) {
+    parts.push(t('alertRules.arrivals.subjectLine', { count: total, language: languageName(arrivals.value!.language) }, total))
+  }
+  if (entries.value.length > 0) {
+    parts.push(t('alertRules.digest.subjectLine', { count: entries.value.length }, entries.value.length))
+  }
+  return parts.join(' · ')
+})
+
+/** How long the narrative has existed, as in the e-mail: "6 months old". */
+const age = (n: ArrivalNarrative) => {
+  const days = Math.floor((Date.now() - new Date(n.created_at).getTime()) / 86_400_000)
+  if (days < 1) return t('alertRules.arrivals.age.lessThanADay')
+  if (days < 14) return t('alertRules.arrivals.age.days', { count: days }, days)
+  if (days < 60) return t('alertRules.arrivals.age.weeks', { count: Math.floor(days / 7) }, Math.floor(days / 7))
+  if (days < 730) return t('alertRules.arrivals.age.months', { count: Math.floor(days / 30) }, Math.floor(days / 30))
+  return t('alertRules.arrivals.age.years', { count: Math.floor(days / 365) }, Math.floor(days / 365))
+}
 const summarize = useConditionSummary()
 
 /** The conditions an element matched, as filter summaries joined by "or". */
@@ -131,11 +171,12 @@ const SeeAll = defineComponent({
 watch(() => props.open, async (open) => {
   if (!open) return
   loading.value = true
+  const [digest, arriving] = await Promise.allSettled([alertsService.digestPreview(), alertsService.arrivalPreview()])
   try {
-    entries.value = await alertsService.digestPreview()
-  } catch (error) {
-    console.error('Failed to load digest preview:', error)
-    entries.value = []
+    if (digest.status === 'rejected') console.error('Failed to load digest preview:', digest.reason)
+    if (arriving.status === 'rejected') console.error('Failed to load the arrivals preview:', arriving.reason)
+    entries.value = digest.status === 'fulfilled' ? digest.value : []
+    arrivals.value = arriving.status === 'fulfilled' ? arriving.value : null
   } finally {
     loading.value = false
   }
